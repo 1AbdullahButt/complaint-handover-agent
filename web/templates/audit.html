@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log {% if case_id %}<span class="muted">- {{ case_id }}</span>{% endif %}</h1>
+<p class="muted">Who decided what, when, and why. Newest first.
+  {% if case_id %}<a href="{{ url_for('audit_page') }}">Show all cases</a>{% endif %}</p>
+<div class="card">
+  {% if entries %}
+  <table>
+    <tr><th>Time</th><th>Case</th><th>Who</th><th>Action</th><th>Note</th></tr>
+    {% for e in entries %}
+    <tr>
+      <td style="white-space:nowrap">{{ e.time }}</td>
+      <td><a href="{{ url_for('audit_page', case=e.case_id) }}">{{ e.case_id }}</a></td>
+      <td>{{ e.who }}</td>
+      <td><span class="tag">{{ e.action.replace('_', ' ') }}</span></td>
+      <td>{{ e.note }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">The audit log is empty.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}New chat{% endblock %}
+{% block content %}
+<h1>Customer chat</h1>
+<form class="card" method="post">
+  <label for="customer">You are (fake customer)</label>
+  <select id="customer" name="customer_id">
+    {% for c in customers %}
+    <option value="{{ c.customer_id }}" data-example="{{ c.example }}" data-fast="{{ 'yes' if c.fast }}">{{ c.name }} ({{ c.customer_id }}){% if c.demo_note %} - {{ c.demo_note }}{% endif %}</option>
+    {% endfor %}
+  </select>
+
+  <label for="message">Your message</label>
+  <textarea id="message" name="message" placeholder="Describe the problem with your transfer..."></textarea>
+  <label class="check"><input type="checkbox" id="fast" name="fast_timers" value="1">
+    Demo: fast timers for this case <span class="muted">(reminder and escalation in seconds instead of hours)</span></label>
+  <p>
+    <button type="submit">Send</button>
+    <button type="button" class="secondary" id="example">Use the demo message</button>
+  </p>
+</form>
+<script>
+  // Fill in the demo message for the chosen customer (handy for recording the demo).
+  document.getElementById("example").onclick = function () {
+    var option = document.getElementById("customer").selectedOptions[0];
+    document.getElementById("message").value = option.dataset.example || "";
+    document.getElementById("fast").checked = option.dataset.fast === "yes";  // demo case 5
+  };
+</script>
+{% endblock %}

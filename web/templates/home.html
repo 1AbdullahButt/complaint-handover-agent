@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Complaint Handover Agent</h1>
+<div class="card">
+  <p>An AI ops agent for failed or stuck money transfers. It resolves simple cases itself and hands the rest
+     to a person with a clean case file, then picks the case back up after the decision.</p>
+  <p>
+    <a class="button" href="{{ url_for('new_chat') }}">Start a customer chat</a>
+    <a class="button secondary" href="{{ url_for('inbox_page') }}">Open the human inbox
+      {% if waiting %}({{ waiting|length }} waiting){% endif %}</a>
+  </p>
+  <p class="muted">
+    Mode: {{ "offline (fixed wording, no Claude calls)" if offline else "Claude" }}.
+    Timers: {{ "fast (seconds, for demos)" if fast else "normal (hours)" }}.
+    Reminders and escalation are checked every few seconds in the background.
+  </p>
+</div>
+
+<h2>Recent cases</h2>
+<div class="card">
+  {% if cases %}
+  <table>
+    <tr><th>Case</th><th>Customer</th><th>Status</th><th>Owner</th></tr>
+    {% for c in cases|reverse %}{% if loop.index <= 8 %}
+    <tr>
+      <td><a href="{{ url_for('case_page', case_id=c.case_id) }}">{{ c.case_id }}</a></td>
+      <td>{{ c.customer_name }}</td>
+      <td><span class="tag {{ c.status }}">{{ c.status.replace('_', ' ') }}</span>
+          {% if c.at_risk %}<span class="tag risk">at risk</span>{% endif %}</td>
+      <td>{{ c.owner }}</td>
+    </tr>
+    {% endif %}{% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No cases yet. Start a customer chat.</p>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ url_for('reset') }}"
+      onsubmit="return confirm('Delete all cases, inbox items and logs?');">
+  <button class="danger" type="submit">Start fresh (delete all cases and logs)</button>
+</form>
+{% endblock %}

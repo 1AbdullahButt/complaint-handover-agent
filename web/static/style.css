@@ -1,0 +1,67 @@
+/* Simple, readable styling for the demo pages. */
+:root {
+  --ink: #1d2330;
+  --muted: #5d6678;
+  --line: #dfe3ea;
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --brand: #2456c9;
+  --ok: #1d7a46;
+  --warn: #a8610a;
+  --bad: #b3261e;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: var(--brand); }
+header { background: var(--ink); color: #fff; padding: 12px 24px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+header .name { font-weight: 700; margin-right: auto; }
+header a { color: #fff; text-decoration: none; opacity: .85; }
+header a:hover, header a.here { opacity: 1; text-decoration: underline; }
+main { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+h1 { font-size: 22px; margin: 0 0 16px; }
+h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 24px 0 8px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+.muted { color: var(--muted); }
+.flash { padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; background: #e8f0ff; border: 1px solid #c4d5fb; }
+.flash.error { background: #fdecea; border-color: #f5c2bd; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 13px; color: var(--muted); font-weight: 600; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #eef0f4; color: var(--muted); white-space: nowrap; }
+.tag.waiting_for_human { background: #fff3e0; color: var(--warn); }
+.tag.waiting_for_customer, .tag.collecting_info { background: #e8f0ff; color: var(--brand); }
+.tag.closed, .tag.resolved { background: #e6f4ec; color: var(--ok); }
+.tag.risk { background: #fdecea; color: var(--bad); }
+.tag.reminder, .tag.alert, .tag.escalation { background: #fdecea; color: var(--bad); }
+button, .button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--brand); background: var(--brand); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+button.secondary, .button.secondary { background: #fff; color: var(--brand); }
+button.danger { background: #fff; color: var(--bad); border-color: var(--bad); }
+select, textarea, input[type=text] { font: inherit; width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+textarea { min-height: 80px; resize: vertical; }
+label { font-weight: 600; display: block; margin: 12px 0 4px; }
+
+/* Customer chat */
+.chat { display: flex; flex-direction: column; gap: 10px; }
+.bubble { max-width: 75%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; }
+.bubble.customer { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.agent { align-self: flex-start; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.bubble .time { display: block; font-size: 11px; opacity: .7; margin-top: 4px; }
+
+/* Case file */
+.casefile .head { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 24px; }
+.casefile .head div span { display: block; font-size: 12px; color: var(--muted); }
+.kv { margin: 0; display: grid; grid-template-columns: 180px 1fr; gap: 4px 16px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+ul.plain { margin: 0; padding-left: 18px; }
+.rec { border-left: 4px solid var(--brand); }
+.rec.approve { border-left-color: var(--ok); }
+.rec.reject { border-left-color: var(--bad); }
+.rec.need_more_info { border-left-color: var(--warn); }
+.banner { padding: 10px 14px; border-radius: 8px; background: #fdecea; color: var(--bad); font-weight: 600; margin-bottom: 12px; }
+.choices { display: flex; gap: 12px; flex-wrap: wrap; }
+.choices label { font-weight: 500; margin: 0; display: flex; gap: 6px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; flex: 1 1 200px; cursor: pointer; }
+.choices label small { display: block; color: var(--muted); }
+.check { font-weight: 500; display: flex; gap: 8px; align-items: center; }
+.check input { width: auto; }
+pre.alert { white-space: pre-wrap; font: inherit; margin: 6px 0 0; }

@@ -1,0 +1,83 @@
+# ============================================================
+#  HANDOVER RULES
+#  The agent hands a case to a human when ANY enabled rule below is true.
+#  If no rule is true, the agent may resolve the case itself.
+#
+#  How to edit:
+#    - Change a number (for example the amount limit) and save the file.
+#    - To switch a rule off, change   enabled: true   to   enabled: false
+#    - Phrases are matched as whole words, ignoring upper/lower case.
+#      Add one phrase per line, starting with "- " and wrapped in quotes.
+#  The agent reads this file fresh for every case, so no restart is needed.
+# ============================================================
+
+# Settings for every new case.
+case_settings:
+  sla_hours: 72          # the customer must get an answer within this many hours
+  refund_working_days: 3 # promised to the customer when a person approves a refund
+
+# Rule 1: the refund / correction amount is above a limit.
+amount_over_limit:
+  enabled: true
+  limit_usd: 100         # hand over if the amount is ABOVE this (100 itself is fine)
+
+# Rule 2: a fraud or scam signal.
+fraud_signal:
+  enabled: true
+  hand_over_if_receiver_flagged: true   # receiver account is on the watchlist in mock data
+  customer_phrases:                     # words the customer might use
+    - "otp"
+    - "one-time password"
+    - "one time password"
+    - "verification code"
+    - "shared my pin"
+    - "gave my pin"
+    - "someone called"
+    - "prize"
+    - "lottery"
+    - "scam"
+    - "scammed"
+    - "fraud"
+    - "hacked"
+    - "tricked"
+
+# Rule 3: regulator, lawyer or legal action, or a repeat complaint on the same issue.
+legal_or_repeat:
+  enabled: true
+  customer_phrases:
+    - "regulator"
+    - "central bank"
+    - "ombudsman"
+    - "consumer protection"
+    - "lawyer"
+    - "attorney"
+    - "legal action"
+    - "court"
+    - "sue"
+    - "complain to the authorities"
+  repeat_within_days: 90   # an earlier failed-transfer complaint in this many days counts as "repeat"
+
+# Rule 4: the agent's confidence is low.
+#   - the facts don't match (for example the customer's amount differs from our record,
+#     or the transfer belongs to a different customer), or
+#   - the transfer still can't be found after asking the customer this many times.
+low_confidence:
+  enabled: true
+  max_times_to_ask: 2
+
+# Rule 5: the SLA deadline is close.
+deadline_close:
+  enabled: true
+  hand_over_when_hours_left: 24   # hand over when this many hours or fewer are left
+
+# ============================================================
+#  WHO HANDLES HANDED-OVER CASES, AND WHEN THEY ARE REMINDED
+# ============================================================
+people:
+  first_owner: "Rachel Carter (Complaints Officer)"         # receives every handover
+  escalation_owner: "Mark Thompson (Complaints Supervisor)" # receives the case if the first owner doesn't answer
+
+timers:
+  remind_after_hours: 4    # remind the owner if there is no decision this long after handover
+  escalate_after_hours: 4  # escalate if there is still no decision this long after the reminder
+  fast_demo_timers: false  # true = the two numbers above count as SECONDS (for the demo recording)

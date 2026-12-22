@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}All cases{% endblock %}
+{% block content %}
+<h1>All cases</h1>
+<div class="card">
+  {% if cases %}
+  <table>
+    <tr><th>Case</th><th>Customer</th><th>Transfer</th><th>Status</th><th>Owner</th><th>Outcome</th></tr>
+    {% for c in cases %}
+    <tr>
+      <td><a href="{{ url_for('case_page', case_id=c.case_id) }}">{{ c.case_id }}</a><br>
+          <a class="muted" href="{{ url_for('chat', case_id=c.case_id) }}">chat</a></td>
+      <td>{{ c.customer_name }}</td>
+      <td>{{ c.transaction_id or "-" }}</td>
+      <td><span class="tag {{ c.status }}">{{ c.status.replace('_', ' ') }}</span>
+          {% if c.at_risk %}<span class="tag risk">at risk</span>{% endif %}</td>
+      <td>{{ c.owner }}</td>
+      <td>{{ c.outcome or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No cases yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

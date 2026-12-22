@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}{{ case.case_id }}{% endblock %}
+{% block content %}
+<h1>{{ case.case_id }} <span class="muted">- {{ case.customer_name }}</span>
+  <span class="tag {{ case.status }}">{{ case.status.replace('_', ' ') }}</span>
+  {% if case.at_risk %}<span class="tag risk">at risk</span>{% endif %}
+</h1>
+
+{% for a in alerts %}
+<div class="card" style="border-color:#f5c2bd">
+  <span class="tag {{ a.kind }}">{{ a.kind }}</span> <strong>{{ a.title }}</strong>
+  <pre class="alert">{{ a.body.split('\n\nCASE FILE')[0] }}</pre>
+</div>
+{% endfor %}
+
+{% if not cf %}
+  <div class="card">
+    <p>This case was never handed to a person.</p>
+    {% if case.outcome %}<p><strong>Outcome:</strong> {{ case.outcome }}</p>{% endif %}
+    <p><a href="{{ url_for('chat', case_id=case.case_id) }}">See the conversation</a></p>
+  </div>
+{% else %}
+
+<div class="card casefile">
+  {% if cf.escalated %}<div class="banner">ESCALATED: {{ cf.previous_owner }} did not decide in time. This case is now with {{ cf.owner }}.</div>{% endif %}
+  <div class="head">
+    <div><span>Customer</span>{{ cf.customer }}</div>
+    <div><span>Opened</span>{{ cf.opened }}</div>
+    <div><span>SLA deadline</span>{{ cf.sla_deadline }}</div>
+    <div><span>Owner</span>{{ case.owner }}{% if case.fast_timers %} <span class="tag">fast demo timers</span>{% endif %}</div>
+    {% if case.status == "waiting_for_human" and cf.remind_at %}
+    <div><span>Reminder</span>{{ cf.remind_at }}{% if cf.escalate_at %}, escalates to {{ cf.escalation_owner }} at {{ cf.escalate_at }}{% else %} (already escalated){% endif %}</div>
+    {% endif %}
+  </div>
+</div>
+
+<h2>Summary</h2>
+<div class="card">{{ cf.summary }}</div>
+
+<h2>Transaction</h2>
+<div class="card">
+  {% if cf.transaction %}
+  <dl class="kv">{% for key, value in cf.transaction.items() %}<dt>{{ key }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+  {% else %}<p class="muted">Not identified.</p>{% endif %}
+</div>
+
+<h2>Evidence checked</h2>
+<div class="card"><dl class="kv">
+  {% for e in cf.evidence %}<dt>{{ e.check }}</dt><dd>{{ e.result }}</dd>{% endfor %}
+</dl></div>
+
+<h2>Why a human is needed</h2>
+<div class="card"><ul class="plain">
+  {% for r in cf.reasons %}
+  <li><strong>Rule {{ r.number }} ({{ r.title }}):</strong> {{ r.reason }}
+      {% if cf.still_true is defined and r.name not in cf.still_true %}<span class="tag">no longer true after the latest check</span>{% endif %}</li>
+  {% endfor %}
+</ul></div>
+
+{% if cf.customer_answers %}
+<h2>Your question and the customer's answer</h2>
+<div class="card">
+  {% for qa in cf.customer_answers %}<p><strong>Q:</strong> {{ qa.question }}<br><strong>A:</strong> {{ qa.answer }}</p>{% endfor %}
+</div>
+{% endif %}
+
+<h2>Agent's recommendation</h2>
+<div class="card rec {{ cf.recommendation.action }}">
+  <p><strong>{{ cf.recommendation.action.replace('_', ' ').upper() }}</strong>
+     <span class="tag">confidence: {{ cf.recommendation.confidence }}</span></p>
+  <p>{{ cf.recommendation.text }}</p>
+  <p class="muted">Why: {{ cf.recommendation.why }}<br>Confidence: {{ cf.recommendation.confidence_why }}</p>
+</div>
+
+{% if case.status == "waiting_for_human" %}
+<h2>Your decision</h2>
+<form class="card" method="post">
+  <div class="choices">
+    {% for name, text in cf.options.items() %}
+    <label><input type="radio" name="decision" value="{{ name }}" required>
+      <span>{{ name.replace('_', ' ').capitalize() }}
+        {% if name == cf.recommendation.action %}<span class="tag">agent recommends</span>{% endif %}
+        <small>{{ text }}</small></span></label>
+    {% endfor %}
+  </div>
+  <label for="note">Note <span class="muted">(your reason; for "Need more info", the question for the customer)</span></label>
+  <textarea id="note" name="note"></textarea>
+  <label class="check"><input type="checkbox" name="reported_to_fraud" value="1">
+    I reported the receiving account to the fraud team <span class="muted">(reject only; the customer is told)</span></label>
+  <label for="who">Deciding as</label>
+  <select id="who" name="who" style="width:auto">
+    {% for p in people %}<option value="{{ p }}" {{ 'selected' if p == case.owner }}>{{ p }}</option>{% endfor %}
+  </select>
+  <p><button type="submit">Save decision</button></p>
+</form>
+{% elif case.status == "waiting_for_customer" %}
+<div class="card">Waiting for the customer to answer: "{{ case.question_for_customer }}". The case comes back to you when they do.</div>
+{% elif case.outcome %}
+<div class="card"><strong>Outcome:</strong> {{ case.outcome }}</div>
+{% endif %}
+{% endif %}
+
+<h2>Audit trail for this case</h2>
+<div class="card">
+  <table>
+    <tr><th>Time</th><th>Who</th><th>Action</th><th>Note</th></tr>
+    {% for e in audit %}<tr><td style="white-space:nowrap">{{ e.time }}</td><td>{{ e.who }}</td>
+      <td><span class="tag">{{ e.action.replace('_', ' ') }}</span></td><td>{{ e.note }}</td></tr>{% endfor %}
+  </table>
+</div>
+
+<p><a href="{{ url_for('chat', case_id=case.case_id) }}">See the full conversation with the customer</a>
+   <span class="muted">(you shouldn't need it: everything above is from it)</span></p>
+{% endblock %}

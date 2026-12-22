@@ -1,0 +1,6 @@
+# Packages this project needs. Install with:  pip install -r requirements.txt
+anthropic>=2.0       # talks to Claude (only used when OFFLINE_MODE is off)
+flask>=3.0           # the small web pages (customer chat + human inbox)
+pyyaml>=6.0          # reads rules.yaml
+python-dotenv>=1.0   # reads settings from the .env file
+pytest>=8.0          # runs the tests in the tests/ folder

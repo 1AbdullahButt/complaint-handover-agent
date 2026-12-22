@@ -1,0 +1,13 @@
+# Secrets: never commit these
+.env
+
+# Files the agent creates while it runs
+data/
+logs/
+
+# Python clutter
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

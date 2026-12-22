@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Complaint Handover Agent{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <span class="name">Complaint Handover Agent <span class="muted" style="color:#aab">(demo, fake data)</span></span>
+    <a href="{{ url_for('home') }}" class="{{ 'here' if request.endpoint == 'home' }}">Home</a>
+    <a href="{{ url_for('new_chat') }}" class="{{ 'here' if request.endpoint in ('new_chat', 'chat') }}">Customer chat</a>
+    <a href="{{ url_for('inbox_page') }}" class="{{ 'here' if request.endpoint in ('inbox_page', 'case_page') }}">Human inbox</a>
+    <a href="{{ url_for('all_cases') }}" class="{{ 'here' if request.endpoint == 'all_cases' }}">All cases</a>
+    <a href="{{ url_for('audit_page') }}" class="{{ 'here' if request.endpoint == 'audit_page' }}">Audit log</a>
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

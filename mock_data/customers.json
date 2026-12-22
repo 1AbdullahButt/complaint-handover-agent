@@ -1,0 +1,81 @@
+[
+  {
+    "customer_id": "CUST-001",
+    "name": "Emily Johnson",
+    "phone": "+1-555-0101",
+    "email": "emily.johnson@example.com",
+    "account_number": "WAL-10001",
+    "previous_complaints": [],
+    "demo_note": "Test case 1: simple pending transfer, agent resolves alone"
+  },
+  {
+    "customer_id": "CUST-002",
+    "name": "Michael Brown",
+    "phone": "+1-555-0102",
+    "email": "michael.brown@example.com",
+    "account_number": "WAL-10002",
+    "previous_complaints": [],
+    "demo_note": "Test case 2: large amount ($500), human approves"
+  },
+  {
+    "customer_id": "CUST-003",
+    "name": "Sarah Miller",
+    "phone": "+1-555-0103",
+    "email": "sarah.miller@example.com",
+    "account_number": "WAL-10003",
+    "previous_complaints": [],
+    "demo_note": "Test case 3: scam signal (shared OTP), human rejects"
+  },
+  {
+    "customer_id": "CUST-004",
+    "name": "James Wilson",
+    "phone": "+1-555-0104",
+    "email": "james.wilson@example.com",
+    "account_number": "WAL-10004",
+    "previous_complaints": [],
+    "demo_note": "Test case 4: facts don't match, human asks for more info, then approves"
+  },
+  {
+    "customer_id": "CUST-005",
+    "name": "Jessica Davis",
+    "phone": "+1-555-0105",
+    "email": "jessica.davis@example.com",
+    "account_number": "WAL-10005",
+    "previous_complaints": [],
+    "demo_note": "Test case 5: human doesn't answer, reminder then escalation"
+  },
+  {
+    "customer_id": "CUST-006",
+    "name": "Daniel Moore",
+    "phone": "+1-555-0106",
+    "email": "daniel.moore@example.com",
+    "account_number": "WAL-10006",
+    "previous_complaints": [
+      {
+        "date": "2026-11-28",
+        "topic": "failed_transfer",
+        "transaction_id": "TXN-9001",
+        "outcome": "refunded"
+      }
+    ],
+    "demo_note": "Extra: repeat complainant on the same issue (for testing rule 3)"
+  },
+  {
+    "customer_id": "CUST-007",
+    "name": "Grace Taylor",
+    "phone": "+1-555-0107",
+    "email": "grace.taylor@example.com",
+    "account_number": "WAL-10007",
+    "previous_complaints": [],
+    "demo_note": "Extra: small failed transfer the agent refunds itself (under the limit, no flags)"
+  },
+  {
+    "customer_id": "CUST-008",
+    "name": "Noah Anderson",
+    "phone": "+1-555-0108",
+    "email": "noah.anderson@example.com",
+    "account_number": "WAL-10008",
+    "previous_complaints": [],
+    "demo_note": "Extra: failed transfer that was ALREADY reversed (agent must not refund twice)"
+  }
+]

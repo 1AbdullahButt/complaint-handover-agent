@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Chat {{ case.case_id }}{% endblock %}
+{% block content %}
+<h1>Chat with support <span class="muted">- {{ case.customer_name }}, case {{ case.case_id }}</span></h1>
+<div class="card">
+  <div class="chat" id="chat">
+    {% for m in case.messages %}
+    <div class="bubble {{ m.sender }}">{{ m.text }}<span class="time">{{ m.time | when }}</span></div>
+    {% endfor %}
+  </div>
+</div>
+<form class="card" method="post">
+  <label for="message">Reply</label>
+  <textarea id="message" name="message" placeholder="Write a message..."></textarea>
+  <p><button type="submit">Send</button>
+     <a class="button secondary" href="{{ url_for('new_chat') }}">New chat</a></p>
+</form>
+<script>
+  // Every 3 seconds, ask for the messages and add any new ones (e.g. after a person decides).
+  var shown = {{ case.messages|length }};
+  setInterval(function () {
+    fetch("{{ url_for('chat_messages', case_id=case.case_id) }}")
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        data.messages.slice(shown).forEach(function (m) {
+          var div = document.createElement("div");
+          div.className = "bubble " + m.sender;
+          div.textContent = m.text;
+          document.getElementById("chat").appendChild(div);
+        });
+        shown = data.messages.length;
+      });
+  }, 3000);
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Human inbox{% endblock %}
+{% block content %}
+<meta http-equiv="refresh" content="5">
+<h1>Human inbox</h1>
+<form method="get" class="card" style="display:flex; gap:12px; align-items:center;">
+  <span>Show items for</span>
+  <select name="person" onchange="this.form.submit()" style="width:auto">
+    <option value="">everyone</option>
+    {% for p in people %}<option value="{{ p }}" {{ 'selected' if p == person }}>{{ p }}</option>{% endfor %}
+  </select>
+  <span class="muted">(this page refreshes every 5 seconds)</span>
+</form>
+
+<h2>Cases waiting for a decision</h2>
+<div class="card">
+  {% if waiting %}
+  <table>
+    <tr><th>Case</th><th>Customer</th><th>Owner</th><th>Why</th><th>Reminder</th></tr>
+    {% for c in waiting %}
+    <tr>
+      <td><a href="{{ url_for('case_page', case_id=c.case_id) }}">{{ c.case_id }}</a>
+          {% if c.at_risk %}<span class="tag risk">at risk</span>{% endif %}</td>
+      <td>{{ c.customer_name }}</td>
+      <td>{{ c.owner }}</td>
+      <td>{% for r in c.handover_reasons %}{{ r.title }}{{ ", " if not loop.last }}{% endfor %}</td>
+      <td>{{ c.remind_at | when }}{% if c.reminded %} <span class="tag reminder">reminded</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Nothing is waiting for a decision.</p>
+  {% endif %}
+</div>
+
+<h2>Inbox items</h2>
+<div class="card">
+  {% if items %}
+  <table>
+    <tr><th>Time</th><th>For</th><th>Type</th><th>Item</th></tr>
+    {% for i in items %}
+    <tr>
+      <td>{{ i.time | when }}</td>
+      <td>{{ i.owner }}</td>
+      <td><span class="tag {{ i.kind }}">{{ i.kind.replace('_', ' ') }}</span></td>
+      <td><a href="{{ url_for('case_page', case_id=i.case_id) }}">{{ i.title }}</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No open items.</p>
+  {% endif %}
+</div>
+{% endblock %}
